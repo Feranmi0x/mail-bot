@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mail Bot - Send Emails</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .email-entries {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .email-entry {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .email-entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .entry-content {
+            flex: 1;
+        }
+
+        .entry-content p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .entry-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .remove-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+            margin-left: 10px;
+        }
+
+        .remove-btn:hover {
+            background: #ff5252;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-btn {
+            background: #51cf66;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #40c057;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(64, 192, 87, 0.3);
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .clear-btn {
+            background: #ff922b;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #fd7e14;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success {
+            background: #d3f9d8;
+            color: #2b8a3e;
+            border: 2px solid #51cf66;
+            display: block;
+        }
+
+        .message.error {
+            background: #ffe0e0;
+            color: #c3302f;
+            border: 2px solid #ff6b6b;
+            display: block;
+        }
+
+        .message.info {
+            background: #e7f5ff;
+            color: #1971c2;
+            border: 2px solid #74c0fc;
+            display: block;
+        }
+
+        .no-entries {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            padding: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Mail Bot</h1>
+        <p class="subtitle">Send emails efficiently with a simple interface</p>
+
+        <div id="message"></div>
+
+        <div class="form-group">
+            <label for="displayName">Sender Name</label>
+            <input type="text" id="displayName" placeholder="e.g., Alex from Support" required>
+        </div>
+
+        <div class="form-group">
+            <label for="receiver">Recipient Email</label>
+            <input type="email" id="receiver" placeholder="e.g., user@example.com" required>
+        </div>
+
+        <div class="form-group">
+            <label for="subject">Email Subject</label>
+            <input type="text" id="subject" placeholder="e.g., Hello!" required>
+        </div>
+
+        <div class="form-group">
+            <label for="content">Email Content</label>
+            <textarea id="content" placeholder="Enter the email message here..." required></textarea>
+        </div>
+
+        <div class="button-group">
+            <button class="add-btn" onclick="addEmail()">+ Add Email</button>
+        </div>
+
+        <div class="email-entries" id="entries">
+            <div class="no-entries">No emails added yet</div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Sending emails...</p>
+        </div>
+
+        <div class="button-group">
+            <button class="send-btn" id="sendBtn" onclick="sendEmails()">Send All Emails</button>
+            <button class="clear-btn" onclick="clearAll()">Clear All</button>
+        </div>
+    </div>
+
+    <script>
+        let emails = [];
+
+        function showMessage(text, type) {
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = text;
+            msgEl.className = 'message ' + type;
+            setTimeout(() => {
+                msgEl.className = 'message';
+            }, 5000);
+        }
+
+        function addEmail() {
+            const displayName = document.getElementById('displayName').value.trim();
+            const receiver = document.getElementById('receiver').value.trim();
+            const subject = document.getElementById('subject').value.trim();
+            const content = document.getElementById('content').value.trim();
+
+            if (!displayName || !receiver || !subject || !content) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (!isValidEmail(receiver)) {
+                showMessage('Please enter a valid email address', 'error');
+                return;
+            }
+
+            emails.push({ displayName, receiver, subject, content });
+            clearInputs();
+            renderEntries();
+            showMessage('Email added to queue', 'success');
+        }
+
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function removeEmail(index) {
+            emails.splice(index, 1);
+            renderEntries();
+            showMessage('Email removed', 'info');
+        }
+
+        function renderEntries() {
+            const container = document.getElementById('entries');
+            
+            if (emails.length === 0) {
+                container.innerHTML = '<div class="no-entries">No emails added yet</div>';
+                document.getElementById('sendBtn').disabled = true;
+                return;
+            }
+
+            document.getElementById('sendBtn').disabled = false;
+            container.innerHTML = emails.map((email, index) => `
+                <div class="email-entry">
+                    <div class="entry-content">
+                        <div class="entry-header">
+                            <p><span class="entry-label">From:</span> ${email.displayName}</p>
+                        </div>
+                        <p><span class="entry-label">To:</span> ${email.receiver}</p>
+                        <p><span class="entry-label">Subject:</span> ${email.subject}</p>
+                        <p><span class="entry-label">Message:</span> ${email.content.substring(0, 50)}${email.content.length > 50 ? '...' : ''}</p>
+                    </div>
+                    <button class="remove-btn" onclick="removeEmail(${index})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function clearInputs() {
+            document.getElementById('displayName').value = '';
+            document.getElementById('receiver').value = '';
+            document.getElementById('subject').value = '';
+            document.getElementById('content').value = '';
+            document.getElementById('displayName').focus();
+        }
+
+        function clearAll() {
+            if (emails.length === 0) {
+                showMessage('No emails to clear', 'info');
+                return;
+            }
+            if (confirm('Are you sure you want to clear all emails?')) {
+                emails = [];
+                renderEntries();
+                showMessage('All emails cleared', 'info');
+            }
+        }
+
+        async function sendEmails() {
+            if (emails.length === 0) {
+                showMessage('No emails to send', 'error');
+                return;
+            }
+
+            document.getElementById('sendBtn').disabled = true;
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const response = await fetch('/send-emails', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(emails)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showMessage(`Successfully sent ${data.sent} email(s)!`, 'success');
+                    emails = [];
+                    renderEntries();
+                } else {
+                    showMessage(`Error: ${data.message}`, 'error');
+                    document.getElementById('sendBtn').disabled = false;
+                }
+            } catch (error) {
+                showMessage(`Error: ${error.message}`, 'error');
+                document.getElementById('sendBtn').disabled = false;
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Initialize
+        renderEntries();
+        document.getElementById('displayName').focus();
+    </script>
+</body>
+</html>

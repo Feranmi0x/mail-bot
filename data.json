@@ -1,0 +1,15 @@
+[
+  {
+    "displayName": "Alex from Support",
+    "receiver": "somethingsimplegg1@gmail.com",
+    "subject": "test email",
+    "content": "This is a test email sent using Resend's SMTP service. If you received this email, it means that the SMTP configuration is working correctly. You can now use this service to send emails from your application or website. Thank you for using Resend!"
+  },
+  {
+    "displayName": "9ine from Support",
+    "receiver": "emafromusic@yahoo.com",
+    "subject": "test email 2",
+    "content": "This is another test email sent using Resend's SMTP service. If you received this email, it means that the SMTP configuration is working correctly. You can now use this service to send emails from your application or website. Thank you for using Resend!"
+  }
+
+]
