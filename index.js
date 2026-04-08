@@ -47,8 +47,14 @@ app.post('/send-emails', async (req, res) => {
           from: `"${item.displayName}" <${process.env.VERIFIED_EMAIL}>`,
           to: item.receiver,
           subject: item.subject,
-          text: item.content,
         };
+
+        if (item.content) {
+          mailOptions.text = item.content;
+        }
+        if (item.html) {
+          mailOptions.html = item.html;
+        }
 
         await transporter.sendMail(mailOptions);
         console.log(`Successfully sent to ${item.receiver}`);
@@ -91,8 +97,14 @@ async function startAutomationFromFile() {
         from: `"${item.displayName}" <${process.env.VERIFIED_EMAIL}>`,
         to: item.receiver,
         subject: item.subject,
-        text: item.content,
       };
+
+      if (item.content) {
+        mailOptions.text = item.content;
+      }
+      if (item.html) {
+        mailOptions.html = item.html;
+      }
 
       await transporter.sendMail(mailOptions);
       console.log(`Successfully sent to ${item.receiver}`);
